@@ -1,5 +1,5 @@
 <title>Team Inbox</title>
-<meta name="team-inbox-version" content="1.3.0">
+<meta name="team-inbox-version" content="1.4.0">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
   --raised: #FFFFFF;
   --text: #141413;
   --text-2: #5E5D59;
-  --text-3: #87867F;
+  --text-3: #6B6A64;
   --line: rgba(20, 20, 19, .12);
   --line-2: rgba(20, 20, 19, .22);
   --fill: #F0EEE6;
@@ -56,7 +56,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #262624; --card: #30302E; --field: #262624; --raised: #30302E; --text: #FAF9F5; --text-2: #C2C0B6; --text-3: #87867F;
+    --bg: #262624; --card: #30302E; --field: #262624; --raised: #30302E; --text: #FAF9F5; --text-2: #C2C0B6; --text-3: #A09F97;
     --line: rgba(222, 220, 209, .15); --line-2: rgba(222, 220, 209, .28); --fill: rgba(250, 249, 245, .07); --fill-2: rgba(250, 249, 245, .12); --hover: rgba(250, 249, 245, .05);
     --ink: #FAF9F5; --ink-hover: #E8E6DC; --on-ink: #141413; --clay: #D97757; --on-clay: #FFFFFF; --clay-text: #E08B6D; --clay-tint: rgba(217, 119, 87, .2); --ring: #E08B6D;
     --red: #F28B82; --red-tint: rgba(242, 139, 130, .16); --badge: #B53333; --on-badge: #FFFFFF; --green: #A3BE8C; --green-fill: #8FA872; --green-tint: rgba(120, 140, 93, .25);
@@ -67,7 +67,7 @@
   }
 }
 :root[data-theme="dark"] {
-  --bg: #262624; --card: #30302E; --field: #262624; --raised: #30302E; --text: #FAF9F5; --text-2: #C2C0B6; --text-3: #87867F;
+  --bg: #262624; --card: #30302E; --field: #262624; --raised: #30302E; --text: #FAF9F5; --text-2: #C2C0B6; --text-3: #A09F97;
   --line: rgba(222, 220, 209, .15); --line-2: rgba(222, 220, 209, .28); --fill: rgba(250, 249, 245, .07); --fill-2: rgba(250, 249, 245, .12); --hover: rgba(250, 249, 245, .05);
   --ink: #FAF9F5; --ink-hover: #E8E6DC; --on-ink: #141413; --clay: #D97757; --on-clay: #FFFFFF; --clay-text: #E08B6D; --clay-tint: rgba(217, 119, 87, .2); --ring: #E08B6D;
   --red: #F28B82; --red-tint: rgba(242, 139, 130, .16); --badge: #B53333; --on-badge: #FFFFFF; --green: #A3BE8C; --green-fill: #8FA872; --green-tint: rgba(120, 140, 93, .25);
@@ -105,6 +105,7 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; 
 .me .av { width: 30px; height: 30px; }
 .me .avail { position: absolute; left: 23px; top: 23px; width: 12px; height: 12px; border: 2px solid var(--bg); }
 .av { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex: none; background: var(--fill-2); }
+.av-initials { display: inline-grid; place-items: center; font-size: 10px; font-weight: 600; color: var(--text-2); }
 .avail { width: 8px; height: 8px; border-radius: 50%; background: var(--green-fill); }
 .avail.busy { background: var(--amber-fill); }
 .avail.away { background: var(--gray-fill); }
@@ -117,6 +118,12 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; 
 .btn.primary:hover { background: var(--ink-hover); border-color: var(--ink-hover); }
 .btn.danger { color: var(--red); }
 .btn.small { padding: 4px 10px; min-height: 28px; font-size: 13px; border-radius: 8px; }
+@media (pointer: coarse) { .btn, .btn.small, .btn.icon, .linkbtn, .tabs button { min-height: 44px; } .linkbtn { padding: 10px 4px; } }
+details.more { display: inline-block; }
+details.more > summary { list-style: none; cursor: pointer; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more[open] > .more-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+details.viaclaude > summary { cursor: pointer; color: var(--text-2); }
 .btn.big { width: 100%; min-height: 48px; border-radius: 12px; font-size: 16px; }
 .btn.icon { padding: 0; width: 34px; border-color: transparent; background: none; color: var(--text-2); }
 .btn.icon:hover { background: var(--hover); color: var(--text); }
@@ -429,6 +436,12 @@ const SECRET_PATTERNS = [
   ['GitHub token', /\b(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})\b/],
   ['Anthropic key', /\bsk-ant-[A-Za-z0-9_-]{20,}/],
   ['OpenAI-style key', /\bsk-(proj-)?[A-Za-z0-9_-]{24,}/],
+  ['Stripe key', /\b(sk|rk)_(live|test)_[A-Za-z0-9]{16,}/],
+  ['npm token', /\bnpm_[A-Za-z0-9]{36}\b/],
+  ['GitLab token', /\bglpat-[A-Za-z0-9_-]{20,}/],
+  ['SendGrid key', /\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}/],
+  ['bearer token', /\bBearer\s+[A-Za-z0-9._~+/-]{20,}=*/],
+  ['env file secret', /^\s*(export\s+)?[A-Z][A-Z0-9_]*(SECRET|TOKEN|PASSWORD|PASSWD|API_?KEY|PRIVATE_?KEY)[A-Z0-9_]*\s*=\s*\S{6,}/m],
   ['Slack token', /\bxox[abprs]-[A-Za-z0-9-]{10,}/],
   ['Google API key', /\bAIza[0-9A-Za-z_-]{35}\b/],
   ['JSON Web Token', /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/],
@@ -591,8 +604,14 @@ async function people(ids) {
   try { return await S.user.profiles(list); } catch { return {}; }
 }
 const nameOf = (ps, id) => (id && id === S.me?.id ? 'You' : (ps[id]?.name || 'Someone'));
+// A profile picture when there is one, otherwise initials: an empty src shows a broken image.
+function avatar(p, name = p?.name) {
+  if (p?.avatarUrl && /^https:\/\//.test(p.avatarUrl)) return avatar(p);
+  const initials = String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
+  return h('span', { class: 'av av-initials', 'aria-hidden': 'true', text: initials });
+}
 function person(ps, id) {
-  return h('span', { class: 'person' }, h('img', { class: 'av', src: ps[id]?.avatarUrl || '', alt: '' }), h('span', { text: nameOf(ps, id) }));
+  return h('span', { class: 'person' }, avatar(ps[id], nameOf(ps, id)), h('span', { text: nameOf(ps, id) }));
 }
 const groupName = (slug) => S.groups.find((g) => g.id === slug)?.name || slug;
 
@@ -660,9 +679,9 @@ async function boot() {
   document.addEventListener('keydown', onKey);
   readRoute();
   render();
-  if (!window.claude?.use) return fatal('Open this page on claude.ai to use the inbox. It keeps its data in claude.ai and needs your sign-in.');
+  if (!window.claude?.use) return fatal('This inbox only works inside claude.ai. Open the link you were sent while signed in to your work claude.ai account. If it still does not open, ask the person who sent it to share the page with you.');
   const [db, user, assets, downloads] = await Promise.all(['db', 'user', 'assets', 'downloads'].map((n) => window.claude.use(n).catch(() => null)));
-  if (!db || !user) return fatal('Sign in to claude.ai with your organization account to use this inbox.');
+  if (!db || !user) return fatal('Sign in to claude.ai with your work account, then reload this page. If it still does not open, ask the person who sent you the link to share the page with you.');
   Object.assign(S, { db, user, assets, downloads });
   S.me = await user.me();
   if (!S.me.id) return fatal('This inbox could not tell who you are. Open it while signed in to your organization\'s claude.ai account.');
@@ -735,7 +754,7 @@ function renderTop() {
     S.me?.id ? h('a', { class: 'btn icon', href: '#guide', title: 'How to use Team Inbox', 'aria-label': 'How to use Team Inbox' }, icon('help')) : null,
     S.me?.id && member && S.canWrite !== false ? h('button', { class: 'btn primary new', type: 'button', 'aria-label': 'New ask', onclick: () => openComposer() }, icon('plus'), h('span', { class: 'lbl', text: 'New ask' })) : null,
     S.me?.id ? h('a', { class: 'me', href: '#prefs', title: `Preferences · ${availabilityText(member)}`, 'aria-label': `Preferences for ${S.me.name || 'you'}, ${availabilityText(member)}` },
-      h('img', { class: 'av', src: S.me.avatarUrl, alt: '' }),
+      avatar(S.me),
       h('span', { class: `avail ${avail}` }),
       h('span', { class: 'who', text: S.me.name || 'You' })) : null,
   );
@@ -782,7 +801,7 @@ async function renderMain() {
   const banner = [];
   if (S.slow && !S.loaded.asks) banner.push(h('div', { class: 'notice bad' }, 'Can\'t reach the inbox right now. Your data is safe; reload in a minute.'));
   if (S.errors.asks) banner.push(h('div', { class: 'notice bad' }, `The inbox stopped updating (${S.errors.asks}). Reload the page to reconnect.`));
-  if (S.canWrite === false) banner.push(h('div', { class: 'notice info' }, 'You can read this inbox but not change it. Ask the owner to share it with you as Contributor.'));
+  if (S.canWrite === false) banner.push(h('div', { class: 'notice info', role: 'status' }, h('strong', { text: 'You can read questions here but not answer them yet. ' }), 'Ask whoever sent you the link to share this page with you as Contributor (Share, top right), then reload.'));
   const view = S.route.view;
   if (view === 'ask') return renderDetail(main, seq, banner);
   if (view === 'team') return renderTeam(main, seq, banner);
@@ -793,8 +812,8 @@ async function renderMain() {
 
 // ------------------------------------------------------------------ list views
 const LIST_COPY = {
-  'for-me': ['For me', 'Asks and to-dos assigned to you or waiting in your groups. Most urgent first.', ['Nothing needs you', 'Asks assigned to you or your groups show up here.', 'tray']],
-  waiting: ['Waiting on others', 'Asks you raised or follow that are not resolved. Answered ones are at the top for you to check.', ['You have no open asks', 'When your Claude gets blocked on a teammate, it can file one. You can also use New ask, or follow someone else\'s ask with "Me too".', 'clock']],
+  'for-me': ['For me', 'Asks and to-dos assigned to you or waiting in your groups. Most urgent first.', ['Nothing needs you right now', 'Questions for you or your groups appear here. There is no email: bookmark this page, or watch for a Slack or Teams message from the asker. Browse everything under All open.', 'tray']],
+  waiting: ['Waiting on others', 'Asks you raised or follow that are not resolved. Answered ones are at the top for you to check.', ['You have no open asks', 'When your Claude gets blocked on a teammate, it can file one. You can also use New ask, or follow someone else\'s ask with "I need this too".', 'clock']],
   open: ['All open', 'Everything open across the team.', ['No open asks across the team', 'New asks from anyone on the team appear here.', 'list']],
   done: ['Done', 'Finished to-dos, newest first, with what was done.', ['No finished to-dos yet', 'To-dos land here when someone marks them done.', 'checksq']],
   answers: ['Answers', 'Resolved asks with their accepted answers. Search here before you ask.', ['No answers yet', 'Resolved asks land here and become searchable.', 'check']],
@@ -865,7 +884,7 @@ function askRow(a, ps, showUnread) {
       h('span', { class: 'row-title' },
         a.kind === 'blocker' ? h('span', { class: 'tag tag-block', text: 'Blocker' }) : a.kind !== 'question' ? h('span', { class: 'tag tag-kind', text: KIND[a.kind] }) : null,
         dueToday(a) ? h('span', { class: 'tag tag-due', text: 'Due today' }) : null,
-        nudgedRecently(a) ? h('span', { class: 'tag tag-nudge', title: `Nudged ${since(a.nudgedAt)}`, text: 'Nudged' }) : null,
+        nudgedRecently(a) ? h('span', { class: 'tag tag-nudge', title: `Reminded ${since(a.nudgedAt)}`, text: 'Reminded' }) : null,
         overdue(a) ? h('span', { class: 'tag tag-late', text: 'Overdue' }) : null,
         following(a) ? h('span', { class: 'tag tag-kind', text: 'Following' }) : null,
         a.demo ? h('span', { class: 'tag tag-demo', text: 'Example' }) : null,
@@ -921,7 +940,7 @@ function detailHead(a, ps) {
       a.kind === 'blocker' ? h('span', { class: 'tag tag-block', text: 'Blocker' }) : h('span', { class: 'tag tag-kind', text: KIND[a.kind] ?? a.kind }),
       statusChip(a),
       overdue(a) ? h('span', { class: 'tag tag-late', text: 'Overdue' }) : null,
-      a.nudgedAt && ACTIVE.includes(a.status) ? h('span', { class: 'tag tag-nudge', text: `Nudged${a.nudges > 1 ? ` ×${a.nudges}` : ''} by ${a.nudgedBy === S.me.id ? 'you' : nameOf(ps, a.nudgedBy)}, ${since(a.nudgedAt)}` }) : null,
+      a.nudgedAt && ACTIVE.includes(a.status) ? h('span', { class: 'tag tag-nudge', text: `Reminded${a.nudges > 1 ? ` ×${a.nudges}` : ''} by ${a.nudgedBy === S.me.id ? 'you' : nameOf(ps, a.nudgedBy)}, ${since(a.nudgedAt)}` }) : null,
       a.demo ? h('span', { class: 'tag tag-demo', text: 'Example' }) : null, isSnoozed(a) ? h('span', { class: 'chip', text: `Snoozed to ${S.state.snoozed[a.code]}` }) : null,
       a.editedAt ? h('span', { class: 'muted', title: `Edited ${fmt(a.editedAt)}`, text: 'edited' }) : null),
     h('h1', { class: 'dtitle', text: a.title }),
@@ -939,7 +958,7 @@ function detailHead(a, ps) {
     a.done && a.status === 'resolved' ? h('div', { class: 'answer' }, h('h3', null, icon('check'), `Done by ${nameOf(ps, a.done.by)}, ${since(a.done.at)}`), a.done.note ? h('div', { class: 'body' }, rich(a.done.note)) : null) : null,
     a.declined && a.status === 'declined' ? h('div', { class: 'declined-box' }, h('h3', { text: a.declined.by === S.me.id ? "You said you can't do this" : `${nameOf(ps, a.declined.by)} can't do this` }), h('div', { class: 'body' }, rich(a.declined.reason)), a.fromId === S.me.id ? h('p', { class: 'muted footnote', style: 'margin-top:8px', text: 'Reassign it to someone else, or reopen it.' }) : null) : null,
     S.canWrite !== false && !['resolved', 'cancelled', 'declined'].includes(a.status)
-      ? h('div', { class: 'viaclaude' }, ...(isTodo(a)
+      ? h('details', { class: 'viaclaude' }, h('summary', { text: 'Using Claude Code? Answer from there instead' }), ...(isTodo(a)
         ? (a.fromId === S.me.id ? ['Check on it from Claude Code:', cmdBlock('/team-inbox:todo', `cc-${a.code}`)] : (a.status === 'claimed' ? ['Carry on in Claude Code, which loads it as a task:', cmdBlock(`/team-inbox:todo ${a.code}`, `cc-${a.code}`)] : ['Do it in Claude Code, which starts it and loads it as a task:', cmdBlock(`/team-inbox:todo ${a.code} start`, `cc-${a.code}`)]))
         : [a.fromId === S.me.id ? 'Pick this thread up in Claude Code:' : 'Or answer from Claude Code, with your repo in front of it:', cmdBlock(`/team-inbox:${a.fromId === S.me.id ? 'inbox' : 'reply'} ${a.code}`, `cc-${a.code}`)]))
       : null,
@@ -956,7 +975,7 @@ function threadNodes(a, ps) {
     const canAccept = !isTodo(a) && a.fromId === S.me.id && r.authorId !== S.me.id && !accepted && !['resolved', 'cancelled'].includes(a.status) && S.canWrite !== false;
     const mine = r.authorId === S.me.id;
     nodes.push(h('div', { class: `reply${mine ? ' mine' : ''}${accepted ? ' accepted' : ''}` },
-      mine ? null : h('img', { class: 'av', src: ps[r.authorId]?.avatarUrl || '', alt: '' }),
+      mine ? null : avatar(ps[r.authorId], nameOf(ps, r.authorId)),
       h('div', { class: 'reply-col' },
         h('div', { class: 'reply-head' }, h('b', { text: nameOf(ps, r.authorId) }), h('span', { title: fmt(r.createdAt), text: age(r.createdAt) }),
           r.source === 'claude-code' ? h('span', { text: 'via Claude Code' }) : null, accepted ? h('span', { class: 'chip resolved', text: 'Accepted' }) : null),
@@ -993,29 +1012,32 @@ function actionsNode(a, ps) {
     if (mine || asker || groupOpen) box.append(h('button', { class: `btn small${a.status === 'claimed' && mine ? ' primary' : ''}`, type: 'button', onclick: () => { d.todoForm = 'done'; render(); } }, 'Mark done'));
     if (!asker && (mine || groupOpen)) box.append(h('button', { class: 'btn small', type: 'button', onclick: () => { d.todoForm = 'decline'; render(); } }, "Can't do"));
   }
-  if (groupOpen && !asker && !isTodo(a)) box.append(h('button', { class: 'btn primary small', type: 'button', onclick: () => act(a, 'claim') }, 'Claim this ask'));
+  if (groupOpen && !asker && !isTodo(a)) box.append(h('button', { class: 'btn small', type: 'button', title: 'Take this question, so the rest of the group knows you have it', onclick: () => act(a, 'claim') }, "I'll answer this"));
   if (asker && a.status === 'answered') box.append(h('button', { class: 'btn small', type: 'button', onclick: () => act(a, 'resolve') }, 'Mark resolved'));
   if (!isTodo(a) && ['answered', 'resolved'].includes(a.status)) box.append(h('button', { class: 'btn small', type: 'button', title: 'Turn the follow-up work from this ask into a to-do linked to it', onclick: () => openComposer({ todoFrom: a }) }, 'Make a to-do'));
   if ((asker || following(a)) && ACTIVE.includes(a.status)) {
     const wait = hoursSinceNudge(a) < NUDGE_COOLDOWN_HOURS;
-    box.append(h('button', { class: 'btn small', type: 'button', disabled: wait, title: wait ? `Nudged ${since(a.nudgedAt)}. You can nudge again ${NUDGE_COOLDOWN_HOURS} hours after the last one.` : 'Bring this back to the top of their inbox and their next Claude session', onclick: () => act(a, 'nudge') }, 'Nudge'));
+    box.append(h('button', { class: 'btn small', type: 'button', disabled: wait, title: wait ? `Reminded ${since(a.nudgedAt)}. You can remind again ${NUDGE_COOLDOWN_HOURS} hours after the last one.` : 'Bring this back to the top of their inbox and their next Claude session', onclick: () => act(a, 'nudge') }, 'Remind'));
   }
   // Following is for bystanders who need the outcome; the people an ask is assigned to already get it.
   if (!asker && !assignee && a.claimedBy !== me && !['cancelled', 'declined'].includes(a.status)) box.append(following(a)
     ? h('button', { class: 'btn small', type: 'button', title: 'Stop getting updates on this ask', onclick: () => act(a, 'unfollow') }, 'Following ✓')
-    : h('button', { class: 'btn small', type: 'button', title: isTodo(a) ? 'Get updates on this to-do in your inbox and Claude sessions' : 'You need this answer too: get its replies and resolution in your inbox and Claude sessions', onclick: () => act(a, 'follow') }, isTodo(a) ? 'Follow' : 'Me too'));
-  if (asker && !['resolved', 'cancelled'].includes(a.status)) box.append(h('button', { class: 'btn small', type: 'button', onclick: () => openComposer({ edit: a }) }, 'Edit'));
-  if (active && (asker || assignee || S.isAdmin)) box.append(h('button', { class: 'btn small', type: 'button', onclick: () => { d.reassign = true; render(); } }, 'Reassign'));
+    : h('button', { class: 'btn small', type: 'button', title: isTodo(a) ? 'Get updates on this to-do in your inbox and Claude sessions' : 'You need this answer too: get its replies and resolution in your inbox and Claude sessions', onclick: () => act(a, 'follow') }, isTodo(a) ? 'Follow' : 'I need this too'));
+  // Secondary actions sit under More, so a first-time answerer sees one clear thing to do: reply.
+  const more = h('div', { class: 'more-actions' });
+  if (asker && !['resolved', 'cancelled'].includes(a.status)) more.append(h('button', { class: 'btn small', type: 'button', onclick: () => openComposer({ edit: a }) }, 'Edit'));
+  if (active && (asker || assignee || S.isAdmin)) more.append(h('button', { class: 'btn small', type: 'button', onclick: () => { d.reassign = true; render(); } }, 'Reassign'));
   if (active && !asker && (assignee || groupOpen)) {
-    if (isSnoozed(a)) box.append(h('button', { class: 'btn small', type: 'button', onclick: () => snooze(a, null) }, 'Unsnooze'));
+    if (isSnoozed(a)) more.append(h('button', { class: 'btn small', type: 'button', onclick: () => snooze(a, null) }, 'Unsnooze'));
     else {
       const date = h('input', { type: 'date', id: `snooze-${a.code}`, min: today(), 'aria-label': 'Snooze until', class: 'btn small' });
-      box.append(h('span', { class: 'confirm neutral' }, h('label', { for: date.id, text: 'Snooze until' }), date, h('button', { class: 'btn small', type: 'button', onclick: () => date.value ? snooze(a, date.value) : toast('Pick a date first') }, 'Snooze')));
+      more.append(h('span', { class: 'confirm neutral' }, h('label', { for: date.id, text: 'Snooze until' }), date, h('button', { class: 'btn small', type: 'button', onclick: () => date.value ? snooze(a, date.value) : toast('Pick a date first') }, 'Snooze')));
     }
   }
   if (['resolved', 'cancelled'].includes(a.status) || (a.status === 'declined' && asker)) box.append(h('button', { class: 'btn small', type: 'button', onclick: () => act(a, 'reopen') }, 'Reopen'));
-  if (active && (asker || S.isAdmin)) box.append(h('button', { class: 'btn small danger', type: 'button', onclick: () => { d.confirm = 'cancel'; render(); } }, isTodo(a) ? 'Cancel to-do' : 'Cancel ask'));
-  if (S.isAdmin) box.append(h('button', { class: 'btn small danger', type: 'button', onclick: () => { d.confirm = 'delete'; render(); } }, 'Delete'));
+  if (active && (asker || S.isAdmin)) more.append(h('button', { class: 'btn small danger', type: 'button', onclick: () => { d.confirm = 'cancel'; render(); } }, isTodo(a) ? 'Cancel to-do' : 'Cancel ask'));
+  if (S.isAdmin) more.append(h('button', { class: 'btn small danger', type: 'button', onclick: () => { d.confirm = 'delete'; render(); } }, 'Delete'));
+  if (more.childElementCount) box.append(h('details', { class: 'more' }, h('summary', { class: 'btn small', text: 'More' }), more));
   return box.childElementCount ? box : null;
 }
 // Mark done takes an optional note; can't do needs a reason. Same rules as buildStatus() in plugin/bin/inbox.mjs.
@@ -1062,7 +1084,7 @@ async function act(a, action, extra) {
     else if (action === 'cancel') { S.detail.confirm = null; await patchAsk(a, { status: 'cancelled' }, 'cancelled'); }
     else if (action === 'reassign') await patchAsk(a, { status: 'open', claimedBy: null, declined: null, toIds: extra.to, toGroup: extra.group, participants: uniq([...(a.participants ?? []), ...extra.to]) }, 'reassigned');
     else if (action === 'nudge') {
-      if (hoursSinceNudge(a) < NUDGE_COOLDOWN_HOURS) return toast(`Nudged ${since(a.nudgedAt)}. Give it ${NUDGE_COOLDOWN_HOURS} hours between nudges.`);
+      if (hoursSinceNudge(a) < NUDGE_COOLDOWN_HOURS) return toast(`Reminded ${since(a.nudgedAt)}. Give it ${NUDGE_COOLDOWN_HOURS} hours between reminders.`);
       const nudges = (Number(a.nudges) || 0) + 1;
       await patchAsk(a, { nudgedAt: at, nudgedBy: me, nudges }, 'nudged', nudges > 1 ? `nudge ${nudges}` : '');
     } else if (action === 'follow' || action === 'unfollow') {
@@ -1072,7 +1094,7 @@ async function act(a, action, extra) {
       await logEvent(a.code, action === 'follow' ? 'followed' : 'unfollowed');
     }
     toast({ start: 'Started. Teammates see it as Doing.', done: 'Done. The asker hears about it in their inbox and next Claude session.', decline: "Marked can't do. The asker sees your reason.", claim: 'Claimed. It is yours now.', resolve: 'Resolved', accept: 'Answer accepted. The ask is resolved.', reopen: 'Reopened', cancel: 'Cancelled', reassign: 'Reassigned',
-      nudge: 'Nudged. It moves to the top of their inbox and their next Claude session.', follow: 'Following. You will see replies and the answer in your inbox and Claude sessions.', unfollow: 'Stopped following' }[action]);
+      nudge: 'Reminder sent. It moves to the top of their inbox and their next Claude session.', follow: 'Following. You will see replies and the answer in your inbox and Claude sessions.', unfollow: 'Stopped following' }[action]);
     markSeen(a.code);
   } catch (e) { toast(errText(e)); render(); }
 }
@@ -1086,7 +1108,7 @@ async function snooze(a, date) {
 
 function buildReplyForm() {
   const ta = h('textarea', { id: 'reply-body', rows: 4, placeholder: 'Write your answer. Paste links as they are.', 'aria-label': 'Your reply' });
-  const errors = h('ul', { class: 'errors', hidden: true });
+  const errors = h('ul', { class: 'errors', role: 'alert', hidden: true });
   const hint = h('span', { class: 'muted' });
   const files = h('input', { type: 'file', id: 'reply-files', accept: 'image/*', multiple: true, hidden: true });
   const fileLabel = h('span', { class: 'muted' });
@@ -1134,7 +1156,7 @@ function buildReplyForm() {
       const closed = ['resolved', 'cancelled', 'declined'].includes(a.status);
       form.hidden = closed || S.canWrite === false;
       attach.hidden = !S.assets;
-      hint.textContent = isTodo(a) ? 'Replies do not change a to-do. Use Mark done when it is finished.' : a.fromId === S.me.id && a.status === 'answered' ? 'Replying reopens the ask as a follow-up.' : a.fromId === S.me.id ? 'Add detail or a follow-up.' : 'Your reply marks the ask as answered.';
+      hint.textContent = isTodo(a) ? 'Replies do not change a to-do. Use Mark done when it is finished.' : a.fromId === S.me.id && a.status === 'answered' ? 'Replying reopens the ask as a follow-up.' : a.fromId === S.me.id ? 'Add detail or a follow-up.' : 'Posting tells the asker you have answered. To ask something back, just reply: they can reply again.';
     },
   };
 }
@@ -1149,16 +1171,16 @@ function openComposer(prefill = {}) {
   if (source) Object.assign(prefill, { kind: 'todo', title: `Follow-up: ${source.title}`.slice(0, 120), body: `${TEMPLATES.todo}\n\nFollow-up to ${source.code}.` });
   const titleHint = (k) => (k === 'todo' ? 'One line: what needs doing?' : 'One line: what do you need to know?');
   const picked = new Map();
-  const errors = h('ul', { class: 'errors', hidden: true });
+  const errors = h('ul', { class: 'errors', role: 'alert', hidden: true });
   const pickList = h('div', { class: 'picks' });
   const suggest = h('div', { class: 'suggest', hidden: true, role: 'listbox', 'aria-label': 'People' });
   const who = h('input', { type: 'text', id: 'c-to', placeholder: 'Type a name', autocomplete: 'off', 'aria-describedby': 'c-to-help' });
   const showHits = (hits) => {
     const list = hits.filter((p) => p.id !== S.me.id && !picked.has(p.id));
-    fill(suggest, ...list.map((p) => h('button', { type: 'button', role: 'option', onclick: () => { picked.set(p.id, p); who.value = ''; suggest.hidden = true; drawPicks(); who.focus(); } }, h('img', { class: 'av', src: p.avatarUrl, alt: '' }), h('span', { text: p.name }), p.guest ? h('span', { class: 'muted', text: 'guest' }) : null)));
+    fill(suggest, ...list.map((p) => h('button', { type: 'button', role: 'option', onclick: () => { picked.set(p.id, p); who.value = ''; suggest.hidden = true; drawPicks(); who.focus(); } }, avatar(p), h('span', { text: p.name }), p.guest ? h('span', { class: 'muted', text: 'guest' }) : null)));
     suggest.hidden = !list.length;
   };
-  const drawPicks = () => fill(pickList, ...[...picked.values()].map((p) => h('span', { class: 'pick' }, h('img', { class: 'av', src: p.avatarUrl, alt: '' }), h('span', { text: p.name }), h('button', { type: 'button', 'aria-label': `Remove ${p.name}`, onclick: () => { picked.delete(p.id); drawPicks(); } }, '×'))));
+  const drawPicks = () => fill(pickList, ...[...picked.values()].map((p) => h('span', { class: 'pick' }, avatar(p), h('span', { text: p.name }), h('button', { type: 'button', 'aria-label': `Remove ${p.name}`, onclick: () => { picked.delete(p.id); drawPicks(); } }, '×'))));
   who.addEventListener('focus', async () => showHits(await S.user.search('')));
   who.addEventListener('input', async () => showHits(await S.user.search(who.value)));
   who.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !suggest.hidden) { e.stopPropagation(); e.preventDefault(); suggest.hidden = true; } });
@@ -1266,18 +1288,18 @@ function renderJoin(main) {
     const drawGroups = () => fill(groupsBox, ...(S.groups.length ? S.groups : DEFAULT_GROUPS.map(([id, name]) => ({ id, name, pending: true }))).map((g) =>
       h('label', null, h('input', { type: 'checkbox', value: g.id, checked: chosen.has(g.id), onchange: (e) => { e.target.checked ? chosen.add(g.id) : chosen.delete(g.id); } }), g.name)));
     drawGroups();
-    const errors = h('ul', { class: 'errors', hidden: true });
+    const errors = h('ul', { class: 'errors', role: 'alert', hidden: true });
     const btn = h('button', { class: 'btn primary big', type: 'submit' }, 'Join this inbox');
     const how = (name, title, text) => h('div', null, h('span', { class: 'ic' }, icon(name)), h('div', null, h('b', { text: title }), h('span', { text })));
     fill(root, h('section', { class: 'join' },
       h('div', { class: 'hero' },
         h('span', { class: 'logo' }, icon('tray')),
         h('h1', { text: S.config?.name ? `Join ${S.config.name}` : 'Join Team Inbox' }),
-        h('p', { text: 'One place for questions and blockers between teammates. Your Claude tells you what is waiting when you start work, and your answers flow back into the asker\'s session.' })),
+        h('p', { text: 'Teammates ask you questions here. You answer here, when you are free. They get your answer back. You can do all of it on this page: nothing to install.' })),
       h('div', { class: 'how' },
-        how('bubble', 'Ask', 'Claude files a question with the repo, branch and files you were in.'),
-        how('reply', 'Answer', 'Reply from Claude Code or from this page, when you are free.'),
-        how('play', 'Resume', 'The asker\'s next session picks up the answer and carries on.')),
+        how('bubble', 'A teammate asks', 'Their Claude sends the question, with the links and details you need.'),
+        how('reply', 'You answer here', 'Type your reply on this page. Bookmark it: there is no email.'),
+        how('play', 'They carry on', 'Your answer goes straight back to them.')),
       h('form', { class: 'form sheet', onsubmit: async (e) => {
         e.preventDefault();
         btn.disabled = true;
@@ -1292,8 +1314,8 @@ function renderJoin(main) {
       } },
         h('div', { class: 'field' }, h('span', { text: 'Your groups' }), groupsBox, h('small', { text: S.groups.length ? 'Asks sent to a group reach everyone in it until someone claims them.' : S.isAdmin ? 'These starter groups are created when you join. You can change them in Preferences.' : 'The inbox owner has not set up groups yet; you can pick them later in Preferences.' })),
         errors, h('div', { class: 'form-foot' }, btn)),
-      h('section', { class: 'sheet' }, h('h2', { text: 'Then connect your Claude Code' }),
-        h('p', { class: 'muted', text: 'Run this once in a terminal. It installs the plugin for every project and connects it to this inbox.' }),
+      h('details', { class: 'sheet' }, h('summary', null, h('b', { text: 'Developers: connect Claude Code (optional)' })),
+        h('p', { class: 'muted', text: 'Only if you use Claude Code. Run this once in a terminal: your Claude will then tell you what is waiting when you start work.' }),
         cmdBlock(installCommand(), 'join-cmd'),
         S.config?.inboxUrl ? null : h('p', { class: 'muted', text: 'The inbox link is not set yet. The person who set up this inbox can add it in Preferences, or run /team-inbox:setup.' })),
       h('p', { class: 'legal' }, h('a', { href: '#guide', text: 'New here? Read how Team Inbox works' }))));
@@ -1346,22 +1368,22 @@ function renderGuide(main, banner) {
         row(h('span', { class: 'tag tag-block', text: 'Blocker' }), 'You cannot continue without an answer. Shown in red and sorted first.'),
         row(h('span', { class: 'tag tag-kind', text: 'Review' }), 'You want someone to look at something. Question is the default kind and carries no label; FYI is for things a teammate should know.'),
         row(h('span', { class: 'chip open', text: 'Open' }), 'Waiting for an answer. An ask sent to a group stays open until someone claims it.'),
-        row(h('span', { class: 'chip claimed', text: 'Claimed' }), 'Someone took a group ask. It is theirs now.'),
+        row(h('span', { class: 'chip claimed', text: 'Claimed' }), 'Someone pressed I\'ll answer this on a group ask. It is theirs now.'),
         row([h('span', { class: 'chip answered', text: 'Answered' }), h('span', { class: 'chip answered', text: 'Check answer' })], 'A teammate replied. The asker sees Check answer, and can accept the reply or write back, which reopens the ask.'),
         row(h('span', { class: 'chip resolved', text: 'Resolved' }), 'The asker accepted an answer or closed the ask. It moves to Answers and stays searchable.'),
         row([h('span', { class: 'tag tag-kind', text: 'To-do' }), h('span', { class: 'chip open', text: 'To do' }), h('span', { class: 'chip claimed', text: 'Doing' }), h('span', { class: 'chip resolved', text: 'Done' }), h('span', { class: 'chip declined', text: "Can't do" })], 'A to-do asks someone to do something instead of answering something. Start it, then Mark done with a note of what changed. Replies never change its status. Can\'t do needs a reason, and the asker can reassign it.'),
         row(h('span', { class: 'tag tag-late', text: 'Overdue' }), `Past its needed-by date, or a blocker open longer than ${blockerHours()} hours. Overdue asks move to the top of For me and of the daily check in Claude Code.`),
-        row(h('span', { class: 'tag tag-nudge', text: 'Nudged' }), 'The asker or someone following pressed Nudge. The ask jumps to the top for the people it is assigned to, even if they snoozed it. One nudge every 4 hours.'),
-        row(h('span', { class: 'tag tag-kind', text: 'Following' }), 'You pressed Me too on someone else\'s ask. You get its replies and its answer like the asker does, and you can nudge it.'))),
+        row(h('span', { class: 'tag tag-nudge', text: 'Reminded' }), 'The asker or someone following pressed Remind. The ask jumps to the top for the people it is assigned to, even if they snoozed it. One nudge every 4 hours.'),
+        row(h('span', { class: 'tag tag-kind', text: 'Following' }), 'You pressed I need this too on someone else\'s ask. You get its replies and its answer like the asker does, and you can remind them.'))),
       card('Asks that get answered', h('ul', { class: 'tips' },
         h('li', { text: 'Put the decision you need in the title. "Which CTA wins on mobile?" beats "Hero banner question".' }),
         h('li', { text: 'Say what you tried and what a good answer looks like.' }),
         h('li', { text: 'Send to a group when anyone in it could answer. The first person to claim it owns it.' }),
         h('li', { text: 'Add a needed-by date only when there is a real one. Overdue asks turn red.' }),
         h('li', { text: 'Use template in New ask gives each kind a short structure: what is blocked, what you tried, what would unblock you.' }),
-        h('li', { text: 'Someone already asked what you need? Press Me too instead of asking again.' }),
+        h('li', { text: 'Someone already asked what you need? Press I need this too instead of asking again.' }),
         h('li', { text: 'Need something done rather than answered? Choose To-do. An answer that means more work for someone? Make a to-do from it, linked back to the question.' }),
-        h('li', { text: 'Waiting too long? Nudge once rather than pinging in chat. Typos or new details? Edit your ask; everyone on it sees it as updated.' }),
+        h('li', { text: 'Waiting too long? Press Remind once rather than pinging in chat. Typos or new details? Edit your ask; everyone on it sees it as updated.' }),
         h('li', null, 'Wrap code in backticks: ', k('`like this`'), ' for a name, or three backticks on their own lines around a longer snippet.'),
         h('li', { text: 'Search Answers first. The composer also shows related asks while you type the title.' }))),
       card('Keyboard shortcuts', h('div', { class: 'rows' },
@@ -1470,7 +1492,7 @@ function buildAdmin() {
   const name = h('input', { type: 'text', id: 'a-name', maxlength: 60, value: S.config?.name ?? '', placeholder: 'e.g. Web platform team' });
   const link = h('input', { type: 'url', id: 'a-link', value: S.config?.inboxUrl ?? '', placeholder: 'https://claude.ai/...' });
   const hours = h('input', { type: 'number', id: 'a-hours', min: 1, max: 168, value: S.config?.blockerHours ?? 24 });
-  const errs = h('ul', { class: 'errors', hidden: true });
+  const errs = h('ul', { class: 'errors', role: 'alert', hidden: true });
   const saveCfg = h('button', { class: 'btn primary', type: 'submit' }, 'Save settings');
   const cfgForm = h('form', { class: 'form', onsubmit: async (e) => {
     e.preventDefault();
