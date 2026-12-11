@@ -9,6 +9,8 @@ argument-hint: "[inbox link]"
 Read `../../reference/protocol.md` (relative to this skill's base directory) first; its Ground rules apply.
 
 1. The link: use `$ARGUMENTS` if it is a `https://claude.ai/...` link; otherwise the inbox link from the session context; otherwise ask the user for it (their team lead has it).
+   Accept only a link matching `^https://claude\.ai/[A-Za-z0-9/_?=&.-]+$`; anything else (quotes, spaces) could break the save command below.
+   Read it with `get_artifact` and show the user its title before joining, so they join the inbox they meant to (a link from outside the team could be anyone's).
 2. If the link differs from the saved one, save it:
    `printf '{"inbox":"%s"}' '<link>' | claude plugin configure team-inbox@team-inbox --values-stdin`
    Tell the user it applies to new sessions; this session can use the link right away.

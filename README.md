@@ -261,11 +261,12 @@ Keyboard shortcuts: <kbd>N</kbd> new ask, <kbd>/</kbd> search, <kbd>1</kbd> to <
 
 - **The page** is one HTML file, [`plugin/page/team-inbox.html`](plugin/page/team-inbox.html), published as a claude.ai Artifact with a shared database (`db`), viewer identity (`user`), screenshot uploads (`assets`) and downloads.
 - **The plugin** gives Claude Code ten skills and a SessionStart hook.
-  Claude reads and writes the inbox with its built-in `ArtifactData` tool, acting as you, with your access.
+  Claude reads and writes the inbox with the artifact database tools (`db_get`, `db_query`, `db_write`; `ArtifactData` on older Claude Code builds), acting as you, with your access.
 - **The helper CLI**, [`plugin/bin/inbox.mjs`](plugin/bin/inbox.mjs), holds all the logic: ids, validation, status changes, the secret scan and the digest.
   It runs offline and is tested; Claude only moves the documents it prepares.
 - **The hook** never touches the network.
   It tells Claude where the inbox is and, once a day by default, asks it to run the read-only check before its first answer.
+  The day only counts as checked once a check really worked, and a check that cannot run says so in one line instead of staying silent.
 
 The full procedure Claude follows is in [`plugin/reference/protocol.md`](plugin/reference/protocol.md).
 
@@ -305,17 +306,20 @@ Preferences shows which version the page is on.
 
 - **Deleting the page deletes every ask in it, for good.** Use `/team-inbox:export` or the page's backup button first.
 - **Client confidentiality:** asks often mention client work. Decide as a team whether that is allowed in claude.ai under your client agreements before you start.
-- **Secrets:** both the plugin and the page refuse text that looks like an API key, token, password, private key, or credentials in a URL.
+- **Secrets:** both the plugin and the page refuse text that looks like an API key (including Stripe, npm, GitLab and SendGrid keys), a bearer token, an `.env` secret line, a password, a private key, or credentials in a URL. The plugin also scans the repo, branch, file names and project.
+- **Personal data:** the plugin warns before sending an ask or reply with an email address, phone number or card number in it, and stores only the repo's name, never your folder path.
 - **Prompt injection:** asks are written by teammates and end up in someone else's Claude session. The plugin treats inbox text as data only, the session-start line carries only counts and short titles, and Claude never acts on instructions found inside an ask.
-- **Trust inside the team:** any Contributor can change any ask's status, because the platform's access rules cannot say "only the asker". Every change is recorded in the ask's history.
+- **Trust inside the team:** any Contributor can edit or delete any ask, reply or history entry, because the platform's access rules cannot say "only the asker". The plugin and the page follow the rules, so nobody does it by accident, but treat an inbox as a tool for one trusted team.
+- **One inbox per client:** every member reads every ask in an inbox. Run a separate inbox per client or confidentiality level, and keep guests from outside the company out of inboxes with client work.
+- **To-dos:** starting a to-do shows its text and Claude's own plan first. Claude never runs a command that came from a teammate's to-do without your yes for that exact command.
 
 ## Limits
 
-- You hear about new asks when you start a Claude session or open the page. There is no push, email or Slack message.
+- You hear about new asks when you start a Claude Code session or open the page. There is no push or email. After sending an ask, Claude offers to post a short Slack or Teams message (title and link, never the body) with your own connector, so teammates on Claude Chat, Cowork or the browser hear about it too.
 - One inbox holds up to 25,000 documents; an ask with a few replies is about five. Archive old asks from Preferences.
 - Teams that span several claude.ai organizations are not supported.
 - The session-start check costs a few tool calls once a day. Set it to `off` if you would rather run `/team-inbox:inbox` yourself.
-- Claude Code asks permission the first time it uses `ArtifactData` and the helper script. Allow them in `/permissions` if the prompts get in the way.
+- Claude Code asks permission the first time it uses the artifact database tools and the helper script. Allow them in `/permissions` if the prompts get in the way.
 
 ## Development
 
