@@ -53,7 +53,7 @@ A read that returns nothing writes nothing; that is fine.
 
 | Path | What | Who writes |
 |---|---|---|
-| `config/app` | `{name, inboxUrl, blockerHours, pageVersion, pageUpdatedAt}` | owner and editors |
+| `config/app` | `{name, theme, inboxUrl, blockerHours, pageVersion, pageUpdatedAt}`; `name` is the project or team the inbox is for, `theme` its colour on the page | owner and editors |
 | `groups/<slug>` | `{name, description, chatChannel}` | owner and editors |
 | `members/<uid>` | `{uid, groups[], availability, awayUntil, joinedAt, updatedAt}` | that member only |
 | `asks/<CODE>` | the ask (fields below) | any member |
@@ -120,7 +120,8 @@ Run this when the session context says `SESSION CHECK DUE`, before answering the
 6. `node <CLI> digest --dir <run> --me <me>`.
 7. If `for_you`, `replies_on_yours` and `following_updates` are all 0, nothing you wait on is overdue or reaching nobody, and there is no `setup_warning` or `page_update` line, say nothing about the inbox.
    Otherwise resolve `people_to_name` with `db_profiles`, then open your reply with at most three short lines, the most urgent first, for example:
-   `Team Inbox: Priya reminded you about her blocker (Hero banner CTAs, overdue, waiting 30h). 1 reply on your asks. Run /team-inbox:inbox.`
+   `Team Inbox (Acme storefront): Priya reminded you about her blocker (Hero banner CTAs, overdue, waiting 30h). 1 reply on your asks. Run /team-inbox:inbox.`
+   Always name the inbox from the digest's `inbox:` line, so the user knows which project it is.
    - When one of your own asks is overdue and was never nudged, add: `Your blocker K3F9X2 has waited 30h; want me to remind them?`
    - When one of your asks reaches nobody: `Your ask K3F9X2 went to the design group, which nobody is in yet; want me to send it to a person?`
    - When the digest has `setup_warning`: say it in one line (the owner must share the page with the team as Contributor).
@@ -150,7 +151,7 @@ Run this when the session context says `SESSION CHECK DUE`, before answering the
 ## Chat message
 
 Claude Code users hear about an ask at the start of their next session. People who use Claude Chat, Cowork or only the browser hear nothing unless someone tells them. A short chat message closes that gap.
-1. `node <CLI> notify-text --ask <run>/ask-<CODE>.json --inbox <inbox link> --from "<the user's name>"` (add `--event answered` when telling an asker their ask was answered). It prints one line with the title and a link to the ask, and never the body: the body stays in the inbox.
+1. `node <CLI> notify-text --ask <run>/ask-<CODE>.json --inbox <inbox link> --from "<the user's name>" --name "<config/app name>"` (add `--event answered` when telling an asker their ask was answered). It prints one line with the title and a link to the ask, and never the body: the body stays in the inbox.
 2. Where to post: a direct message to each recipient, or the group's `chatChannel` when it has one; otherwise ask the user where.
 3. Use the user's own Slack or Microsoft Teams connector tools when this session has them; otherwise give the user the line in a code block to paste.
 4. Show the exact text and destination, and post only after the user says yes. Post as the user, never as a bot.

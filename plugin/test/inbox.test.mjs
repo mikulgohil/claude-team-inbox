@@ -506,3 +506,13 @@ test('notify-text points at the ask with a link and never includes the body', ()
   assert.doesNotMatch(t, /40k/);
   assert.doesNotMatch(t, /—/, 'no em dash');
 });
+
+test('the inbox name appears in the digest and in the chat message, so people know which project it is', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'team-inbox-name-'));
+  writeFileSync(join(dir, 'asks.jsonl'), `${LIVE_ASK}\n`);
+  writeFileSync(join(dir, 'members.jsonl'), `${LIVE_MEMBERS}\n`);
+  writeFileSync(join(dir, 'config.json'), `${LIVE_CONFIG.replace('"name":"Team"', '"name":"Acme storefront"')}\n`);
+  assert.match(execFileSync('node', [CLI, 'digest', '--dir', dir, '--me', MIKUL], { encoding: 'utf8' }), /^inbox: Acme storefront$/m);
+  const { ask } = buildAsk(draft(), MIKUL, NOW, 'K3F9X2');
+  assert.match(notifyText(ask, { inbox: 'https://claude.ai/artifact/abc', from: 'Mikul', name: 'Acme storefront' }), /^Team Inbox \(Acme storefront\): Mikul/);
+});

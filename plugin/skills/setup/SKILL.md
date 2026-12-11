@@ -10,7 +10,7 @@ disable-model-invocation: true
 Read `../../reference/protocol.md` (relative to this skill's base directory) before starting; its Ground rules apply.
 
 1. Confirm what the user wants: a NEW inbox for their team (not joining an existing one; for that, use `/team-inbox:join`).
-   One inbox per client or confidentiality level: every member reads every ask in an inbox (protocol: Trust model). Ask which client or team this one is for and put that in its name.
+   One inbox per client or confidentiality level: every member reads every ask in an inbox (protocol: Trust model). Ask which client or project this one is for and put that in its name, and ask for a colour (Clay, Cobalt, Forest, Teal, Plum, Crimson, Amber or Slate) that differs from the team's other inboxes.
    Ask for the inbox name if `$ARGUMENTS` does not give one (for example "Web platform team").
 2. Copy the page template `../../page/team-inbox.html` into `<your session scratchpad>/team-inbox/team-inbox.html` with Bash `cp` (the Artifact tool publishes files from the working directory or the scratchpad only).
 3. Publish it. With the `publish_files` tool: publish the copied file as `index.html` with title "Team Inbox: <name>" and icon `inbox`, then `declare_capabilities` on the new slug with the JSON object in `../../page/capabilities.json`, exactly. With an older build's Artifact tool (load the `artifact-capabilities` skill first if your instructions require it), publish with:
@@ -20,7 +20,7 @@ Read `../../reference/protocol.md` (relative to this skill's base directory) bef
    - `capabilities`: the JSON object in `../../page/capabilities.json`, exactly (it sets who may write config, groups and members, and turns on profiles, screenshot uploads and downloads)
    The publish result gives the inbox link (`https://claude.ai/artifact/...`).
 4. Seed the store with one `db_write` (or `ArtifactData` `batch` on older builds) on that link (get `<now>` from `node ../../lib/inbox.mjs ids`, and `<template>` from `node ../../lib/inbox.mjs page-version`):
-   - `set` `config` / `app`: `{schema: 1, name: <name>, inboxUrl: <link>, blockerHours: 24, pageVersion: <template>, createdAt: <now>, updatedAt: <now>}`
+   - `set` `config` / `app`: `{schema: 1, name: <name>, theme: <colour, lowercase, default clay>, inboxUrl: <link>, blockerHours: 24, pageVersion: <template>, createdAt: <now>, updatedAt: <now>}`
    - `set` `groups` / `design`, `frontend`, `backend`, `qa`, `pm` with names Design, Frontend, Backend, QA, Project management and `{description: "", createdAt: <now>}`.
    Ask the user first if they want different groups.
 5. Join the user (protocol: Join).

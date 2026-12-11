@@ -1,6 +1,6 @@
 {
   "name": "team-inbox",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Team Inbox for Claude Code. When your session is blocked on something only a teammate knows, file an ask to them; their Claude tells them at the start of their next session, and the answer flows back into yours. Asks live in a shared claude.ai Artifact your team owns: no server, no repo, no database to run.",
   "author": {
     "name": "Mikul Gohil"

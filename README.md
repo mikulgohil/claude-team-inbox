@@ -250,6 +250,8 @@ Change it with `/plugin configure team-inbox@team-inbox`: `first-of-day` (the de
 | **Answers** | Resolved asks and their accepted answers, searchable. |
 | **Done** | Finished to-dos and what was done, newest first. |
 | **Team** | Members, availability, answer-time stats and the invite command. |
+
+Each inbox carries its project's name and colour (Preferences, owners and editors: Clay, Cobalt, Forest, Teal, Plum, Crimson, Amber or Slate). The colour runs across the top of every screen, phones show the project name in place of "Team Inbox", and Claude's session line and chat messages name the inbox, so people in several inboxes always know which project they are in.
 | **Preferences** | Your availability and groups. Owners also get inbox settings, groups, backup, archiving and the page version. |
 | **Guide** | How Team Inbox works, for new teammates. |
 
