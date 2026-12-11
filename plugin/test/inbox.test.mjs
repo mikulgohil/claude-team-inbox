@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { parseDocLines, docsById, scanPersonal, notifyText, buildAsk, buildReply, buildStatus, buildEdit, scanText, digest, formatDigest, isOverdue, statusWord, unwrap, newCode, timeId, TEMPLATES, KINDS, pageVersion, compareVersions, pageUpdate, PAGE_FILE } from '../bin/inbox.mjs';
+import { parseDocLines, docsById, scanPersonal, notifyText, buildAsk, buildReply, buildStatus, buildEdit, scanText, digest, formatDigest, isOverdue, statusWord, unwrap, newCode, timeId, TEMPLATES, KINDS, pageVersion, compareVersions, pageUpdate, PAGE_FILE } from '../lib/inbox.mjs';
 
-const CLI = fileURLToPath(new URL('../bin/inbox.mjs', import.meta.url));
+const CLI = fileURLToPath(new URL('../lib/inbox.mjs', import.meta.url));
 const MIKUL = 'u_mikul0000000000000000a';
 const PRIYA = 'u_priya0000000000000000b';
 const ALEX = 'u_alex00000000000000000c';

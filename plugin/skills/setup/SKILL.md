@@ -19,7 +19,7 @@ Read `../../reference/protocol.md` (relative to this skill's base directory) bef
    - `description`: `Questions and blockers between teammates' Claude Code sessions, answered when they are free.`
    - `capabilities`: the JSON object in `../../page/capabilities.json`, exactly (it sets who may write config, groups and members, and turns on profiles, screenshot uploads and downloads)
    The publish result gives the inbox link (`https://claude.ai/artifact/...`).
-4. Seed the store with one `db_write` (or `ArtifactData` `batch` on older builds) on that link (get `<now>` from `node ../../bin/inbox.mjs ids`, and `<template>` from `node ../../bin/inbox.mjs page-version`):
+4. Seed the store with one `db_write` (or `ArtifactData` `batch` on older builds) on that link (get `<now>` from `node ../../lib/inbox.mjs ids`, and `<template>` from `node ../../lib/inbox.mjs page-version`):
    - `set` `config` / `app`: `{schema: 1, name: <name>, inboxUrl: <link>, blockerHours: 24, pageVersion: <template>, createdAt: <now>, updatedAt: <now>}`
    - `set` `groups` / `design`, `frontend`, `backend`, `qa`, `pm` with names Design, Frontend, Backend, QA, Project management and `{description: "", createdAt: <now>}`.
    Ask the user first if they want different groups.

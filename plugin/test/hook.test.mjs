@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { decide, render } from '../hooks/session-start.mjs';
 
 const HOOK = fileURLToPath(new URL('../hooks/session-start.mjs', import.meta.url));
-const CLI = fileURLToPath(new URL('../bin/inbox.mjs', import.meta.url));
+const CLI = fileURLToPath(new URL('../lib/inbox.mjs', import.meta.url));
 const LINK = 'https://claude.ai/artifact/abc123';
 const today = '2026-11-17';
 

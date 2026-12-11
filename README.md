@@ -262,7 +262,7 @@ Keyboard shortcuts: <kbd>N</kbd> new ask, <kbd>/</kbd> search, <kbd>1</kbd> to <
 - **The page** is one HTML file, [`plugin/page/team-inbox.html`](plugin/page/team-inbox.html), published as a claude.ai Artifact with a shared database (`db`), viewer identity (`user`), screenshot uploads (`assets`) and downloads.
 - **The plugin** gives Claude Code ten skills and a SessionStart hook.
   Claude reads and writes the inbox with the artifact database tools (`db_get`, `db_query`, `db_write`; `ArtifactData` on older Claude Code builds), acting as you, with your access.
-- **The helper CLI**, [`plugin/bin/inbox.mjs`](plugin/bin/inbox.mjs), holds all the logic: ids, validation, status changes, the secret scan and the digest.
+- **The helper CLI**, [`plugin/lib/inbox.mjs`](plugin/lib/inbox.mjs), holds all the logic: ids, validation, status changes, the secret scan and the digest.
   It runs offline and is tested; Claude only moves the documents it prepares.
 - **The hook** never touches the network.
   It tells Claude where the inbox is and, once a day by default, asks it to run the read-only check before its first answer.
@@ -338,7 +338,7 @@ plugin/.claude-plugin/plugin.json  plugin manifest and settings (inbox link, ses
 plugin/hooks/                      SessionStart hook
 plugin/skills/<name>/SKILL.md      setup, join, ask, inbox, reply, resolve, todo, search, export
 plugin/reference/protocol.md       the procedure every skill follows
-plugin/bin/inbox.mjs               offline helper CLI
+plugin/lib/inbox.mjs               offline helper CLI
 plugin/page/team-inbox.html        the inbox page
 plugin/test/                       tests
 scripts/screenshots/               README screenshot generator

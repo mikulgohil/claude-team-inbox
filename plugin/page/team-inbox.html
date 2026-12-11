@@ -429,7 +429,7 @@ dialog[open]::backdrop { animation: fade-in .2s ease; }
 
 <script type="module">
 // ------------------------------------------------------------------ constants
-// Keep SECRET_PATTERNS in sync with plugin/bin/inbox.mjs.
+// Keep SECRET_PATTERNS in sync with plugin/lib/inbox.mjs.
 const SECRET_PATTERNS = [
   ['private key', /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
   ['AWS access key', /\b(AKIA|ASIA)[0-9A-Z]{16}\b/],
@@ -451,11 +451,11 @@ const SECRET_PATTERNS = [
 ];
 const KIND = { blocker: 'Blocker', question: 'Question', review: 'Review', fyi: 'FYI', todo: 'To-do' };
 const STATUS = { open: 'Open', claimed: 'Claimed', answered: 'Answered', resolved: 'Resolved', declined: "Can't do", cancelled: 'Cancelled' };
-// A to-do never becomes "answered": to do -> doing -> done, or can't do. Same words as statusWord() in plugin/bin/inbox.mjs.
+// A to-do never becomes "answered": to do -> doing -> done, or can't do. Same words as statusWord() in plugin/lib/inbox.mjs.
 const TODO_STATUS = { open: 'To do', claimed: 'Doing', resolved: 'Done', declined: "Can't do", cancelled: 'Cancelled' };
 const isTodo = (a) => a.kind === 'todo';
 const ACTIVE = ['open', 'claimed'];
-// Keep TEMPLATES and NUDGE_COOLDOWN_HOURS in sync with plugin/bin/inbox.mjs.
+// Keep TEMPLATES and NUDGE_COOLDOWN_HOURS in sync with plugin/lib/inbox.mjs.
 const TEMPLATES = {
   blocker: 'What is blocked:\n\nWhat I tried:\n\nWhat would unblock me:',
   question: 'Context:\n\nQuestion:\n\nA good answer looks like:',
@@ -617,7 +617,7 @@ const groupName = (slug) => S.groups.find((g) => g.id === slug)?.name || slug;
 
 // ------------------------------------------------------------------ derived lists
 const myGroups = () => S.members.get(S.me?.id)?.groups ?? [];
-// Same rules as digest() in plugin/bin/inbox.mjs, so the page and the session check agree.
+// Same rules as digest() in plugin/lib/inbox.mjs, so the page and the session check agree.
 const blockerHours = () => Number(S.config?.blockerHours) || 24;
 const pastDue = (a) => Boolean(a.neededBy && a.neededBy < today() && ACTIVE.includes(a.status));
 const overdue = (a) => pastDue(a) || (ACTIVE.includes(a.status) && a.kind === 'blocker' && Date.now() - new Date(a.createdAt) > blockerHours() * 3_600_000);
@@ -1040,7 +1040,7 @@ function actionsNode(a, ps) {
   if (more.childElementCount) box.append(h('details', { class: 'more' }, h('summary', { class: 'btn small', text: 'More' }), more));
   return box.childElementCount ? box : null;
 }
-// Mark done takes an optional note; can't do needs a reason. Same rules as buildStatus() in plugin/bin/inbox.mjs.
+// Mark done takes an optional note; can't do needs a reason. Same rules as buildStatus() in plugin/lib/inbox.mjs.
 function todoForm(a, which) {
   const done = which === 'done';
   const input = h('input', { type: 'text', id: `todo-${which}-${a.code}`, maxlength: done ? 4000 : 1000, placeholder: done ? 'What changed? A PR, a commit, a file (optional)' : 'Why not? For example: wrong team, no access, not this sprint' });
@@ -1236,7 +1236,7 @@ function openComposer(prefill = {}) {
     send.disabled = true; send.textContent = editing ? 'Saving...' : 'Sending...';
     if (editing) {
       try {
-        // Same rules as buildEdit() in plugin/bin/inbox.mjs: bumping activity marks the ask as updated for assignees and followers.
+        // Same rules as buildEdit() in plugin/lib/inbox.mjs: bumping activity marks the ask as updated for assignees and followers.
         await patchAsk(editing, { ...Object.fromEntries(changed.map((k) => [k, next[k]])), editedAt: nowIso() }, 'edited', changed.join(', '));
         dlg.close(); toast(`Saved ${editing.code}`); render();
       } catch (err) { fill(errors, h('li', { text: errText(err) })); errors.hidden = false; fields.scrollTop = 0; send.disabled = false; send.textContent = 'Save'; }

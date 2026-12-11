@@ -30,7 +30,7 @@ export function decide({ source, inbox, reminders, lastCheckDate, today, lastNud
 
 export function render(decision, { pluginRoot, cacheDir, stateFile = '' }) {
   const protocol = join(pluginRoot, 'reference', 'protocol.md');
-  const cli = join(pluginRoot, 'bin', 'inbox.mjs');
+  const cli = join(pluginRoot, 'lib', 'inbox.mjs');
   const ctx = (extra = '') =>
     [
       `Team Inbox is installed. Inbox link: ${decision.link}`,

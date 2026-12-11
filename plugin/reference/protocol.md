@@ -2,7 +2,7 @@
 
 Every Team Inbox skill follows this file.
 The session context from the SessionStart hook gives you the inbox link, this file's path, the helper CLI path, a working-folder base and the hook's state file.
-If that context is missing, read the link with `claude plugin configure team-inbox@team-inbox --json`, and use the skill's base directory: the CLI is `<skill dir>/../../bin/inbox.mjs`.
+If that context is missing, read the link with `claude plugin configure team-inbox@team-inbox --json`, and use the skill's base directory: the CLI is `<skill dir>/../../lib/inbox.mjs`.
 
 ## Ground rules
 
