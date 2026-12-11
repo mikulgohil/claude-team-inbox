@@ -853,7 +853,7 @@ function statusChip(a) {
 }
 function toText(ps, a) {
   const names = (a.toIds ?? []).map((id) => nameOf(ps, id));
-  if (!names.length && a.toGroup) return `${groupName(a.toGroup)} (unclaimed)`;
+  if (!names.length && a.toGroup) return a.status === 'open' ? `${groupName(a.toGroup)} (unclaimed)` : groupName(a.toGroup);
   return [names.join(', '), a.toGroup ? groupName(a.toGroup) : ''].filter(Boolean).join(' · ');
 }
 function askRow(a, ps, showUnread) {
@@ -915,7 +915,7 @@ function detailHead(a, ps) {
   const ctx = a.context ?? {};
   const ctxLines = [ctx.repo && `repo    ${ctx.repo}`, ctx.branch && `branch  ${ctx.branch}`, ...(ctx.files ?? []).map((f, i) => `${i ? '        ' : 'files   '}${f}`), ctx.note && `note    ${ctx.note}`].filter(Boolean);
   const links = (a.links ?? []).filter((l) => /^https?:\/\//i.test(l));
-  const to = (a.toIds ?? []).length ? (a.toIds ?? []).map((id) => person(ps, id)) : [h('span', { text: `${groupName(a.toGroup)} (unclaimed)` })];
+  const to = (a.toIds ?? []).length ? (a.toIds ?? []).map((id) => person(ps, id)) : [h('span', { text: a.status === 'open' ? `${groupName(a.toGroup)} (unclaimed)` : groupName(a.toGroup) })];
   return [
     h('div', { class: 'dhead' }, h('span', { class: 'mono muted', text: a.code }),
       a.kind === 'blocker' ? h('span', { class: 'tag tag-block', text: 'Blocker' }) : h('span', { class: 'tag tag-kind', text: KIND[a.kind] ?? a.kind }),
