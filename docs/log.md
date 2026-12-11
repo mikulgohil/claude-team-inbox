@@ -180,3 +180,8 @@ Hand-written decisions and verification notes, newest first.
 
 ## 2026-12-11 (local) - 1.5.0: project name and colour per inbox
 - Summary: config/app.theme picks one of eight project colours (Clay default; the others carry white text at 4.5:1 or better), shown as a strip across the top, on the logo, buttons and links, in light and dark; the tab title and the phone header show the project name; the digest prints an inbox: line and notify-text takes --name, so Claude names the project in its session line and chat messages. Setup asks for a colour that differs from the team's other inboxes. Initials avatars use letters only.
+
+## 2026-12-11 (local) - session closed: where to resume
+- Done: 1.5.0 pushed (db_* tools, no silent failures, answer-first page, project name and colour, safety fixes, CLI in lib); installed plugin updated; the owner inbox page republished at 1.5.0 and its example ask removed.
+- Pending: share the inbox page with the org as Contributor; rename it to the pilot project and set its colour; restart Claude Code; two-account test (join, ask with Slack notice, answer, accept and save to the project brain); verify the access rules with a second Contributor.
+- Possible next feature: several inbox links per person, for people working across clients.
