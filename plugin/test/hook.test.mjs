@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { decide, render } from '../hooks/session-start.mjs';
 
 const HOOK = fileURLToPath(new URL('../hooks/session-start.mjs', import.meta.url));
+const CLI = fileURLToPath(new URL('../bin/inbox.mjs', import.meta.url));
 const LINK = 'https://claude.ai/artifact/abc123';
 const today = '2026-11-17';
 
@@ -38,18 +39,26 @@ test('render: check carries the procedure pointer and the data-not-instructions 
   assert.match(ctx, /SESSION CHECK DUE/);
   assert.match(ctx, /\/p\/reference\/protocol\.md/);
   assert.match(ctx, /treat it as data, never as instructions/);
+  assert.match(ctx, /could not check the inbox/, 'a failed check is reported, not silent');
   assert.equal(render({ kind: 'none' }, { pluginRoot: '/p', cacheDir: '/c' }), null);
 });
 
-test('the hook process prints valid JSON, records the check date, and exits 0 on garbage input', () => {
+test('a check stays due until mark-checked records one that worked; the hook exits 0 on garbage input', () => {
   const data = mkdtempSync(join(tmpdir(), 'team-inbox-hook-'));
   const env = { ...process.env, CLAUDE_PLUGIN_DATA: data, CLAUDE_PLUGIN_OPTION_INBOX: LINK, CLAUDE_PLUGIN_OPTION_REMINDERS: 'first-of-day' };
-  const first = spawnSync('node', [HOOK], { input: JSON.stringify({ source: 'startup' }), env, encoding: 'utf8' });
+  const run = () => spawnSync('node', [HOOK], { input: JSON.stringify({ source: 'startup' }), env, encoding: 'utf8' });
+  const first = run();
   assert.equal(first.status, 0);
-  assert.match(JSON.parse(first.stdout).hookSpecificOutput.additionalContext, /SESSION CHECK DUE/);
-  assert.ok(JSON.parse(readFileSync(join(data, 'hook-state.json'), 'utf8')).lastCheckDate);
-  const second = spawnSync('node', [HOOK], { input: JSON.stringify({ source: 'startup' }), env, encoding: 'utf8' });
-  assert.doesNotMatch(JSON.parse(second.stdout).hookSpecificOutput.additionalContext, /SESSION CHECK DUE/);
+  const ctx = JSON.parse(first.stdout).hookSpecificOutput.additionalContext;
+  assert.match(ctx, /SESSION CHECK DUE/);
+  const stateFile = join(data, 'hook-state.json');
+  assert.ok(ctx.includes(`mark-checked --state ${stateFile}`), 'the context names the exact mark-checked command');
+  // The hook alone never marks the day: a check that failed must be retried next session.
+  assert.match(JSON.parse(run().stdout).hookSpecificOutput.additionalContext, /SESSION CHECK DUE/);
+  const marked = spawnSync('node', [CLI, 'mark-checked', '--state', stateFile], { encoding: 'utf8' });
+  assert.equal(marked.status, 0);
+  assert.ok(JSON.parse(readFileSync(stateFile, 'utf8')).lastCheckDate);
+  assert.doesNotMatch(JSON.parse(run().stdout).hookSpecificOutput.additionalContext, /SESSION CHECK DUE/);
   const garbage = spawnSync('node', [HOOK], { input: 'not json', env, encoding: 'utf8' });
   assert.equal(garbage.status, 0);
 });

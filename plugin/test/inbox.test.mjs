@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { buildAsk, buildReply, buildStatus, buildEdit, scanText, digest, formatDigest, isOverdue, statusWord, unwrap, newCode, timeId, TEMPLATES, KINDS, pageVersion, compareVersions, pageUpdate, PAGE_FILE } from '../bin/inbox.mjs';
+import { parseDocLines, docsById, scanPersonal, notifyText, buildAsk, buildReply, buildStatus, buildEdit, scanText, digest, formatDigest, isOverdue, statusWord, unwrap, newCode, timeId, TEMPLATES, KINDS, pageVersion, compareVersions, pageUpdate, PAGE_FILE } from '../bin/inbox.mjs';
 
 const CLI = fileURLToPath(new URL('../bin/inbox.mjs', import.meta.url));
 const MIKUL = 'u_mikul0000000000000000a';
@@ -417,4 +417,92 @@ test('digest: page_update appears when config/app records an older or no page ve
   assert.doesNotMatch(run(), /page_update/);
   writeFileSync(join(store, 'config', 'app.json'), JSON.stringify({ pageVersion: '99.0.0' }));
   assert.doesNotMatch(run(), /page_update/, 'a newer page is not something a member can fix');
+});
+
+// ---------------------------------------------------------------- db_* tool contract
+// These lines are the exact shapes the artifact db tools printed against a live inbox on
+// 2026-12-11: db_list/db_query wrap each document; db_get prints the bare document.
+const LIVE_MEMBERS = '{"data":{"availability":"available","awayUntil":null,"groups":["frontend"],"joinedAt":"2026-11-17T11:22:00.000Z","uid":"u_mikul0000000000000000a","updatedAt":"2026-11-17T11:22:00.000Z"},"id":"u_mikul0000000000000000a","updatedAt":"2026-11-17T10:46:24.425501Z","version":1}';
+const LIVE_ASK = '{"data":{"answer":null,"body":"Which wins on mobile?","claimedBy":null,"code":"VH4CH5","context":{"branch":"feat/hero-banner","files":["src/components/HeroBanner.tsx"],"note":"","repo":"acme"},"createdAt":"2026-11-17T10:46:28.698Z","fromId":"u_mikul0000000000000000a","kind":"blocker","lastActivityAt":"2026-11-17T10:46:28.698Z","lastActivityBy":"u_mikul0000000000000000a","links":[],"neededBy":null,"participants":["u_mikul0000000000000000a"],"project":"storefront","schema":1,"status":"open","title":"Hero banner: 3 CTAs or 2?","toGroup":"design","toIds":[]},"id":"VH4CH5","updatedAt":"2026-11-17T10:46:39.163544Z","version":1}';
+const LIVE_STATE = '{"joinedAt":"2026-11-17T11:22:00.000Z","lastSeen":{"VH4CH5":"2026-11-17T17:13:22.479Z"},"snoozed":{},"uid":"u_mikul0000000000000000a"}';
+const LIVE_CONFIG = '{"blockerHours":24,"inboxUrl":"https://claude.ai/artifact/abc","name":"Team","pageVersion":"1.3.0","schema":1}';
+
+test('db tool output: wrapped lines parse, stray non-JSON lines are skipped, the higher version wins', () => {
+  const lines = parseDocLines(`<untrusted-document-x>\n${LIVE_ASK}\n\n${LIVE_ASK.replace('"version":1', '"version":3')}\nnot json\n</untrusted-document-x>`);
+  const docs = docsById(lines);
+  assert.equal(docs.length, 1);
+  assert.equal(docs[0].version, 3);
+  assert.equal(docs[0].doc.code, 'VH4CH5');
+});
+
+test('digest reads db tool files and flags an ask that reaches nobody and a one-member inbox', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'team-inbox-db-'));
+  writeFileSync(join(dir, 'asks.jsonl'), `${LIVE_ASK}\n`);
+  writeFileSync(join(dir, 'members.jsonl'), `${LIVE_MEMBERS}\n`);
+  writeFileSync(join(dir, 'state.json'), `${LIVE_STATE}\n`);
+  writeFileSync(join(dir, 'config.json'), `${LIVE_CONFIG}\n`);
+  const out = execFileSync('node', [CLI, 'digest', '--dir', dir, '--me', MIKUL], { encoding: 'utf8' });
+  assert.match(out, /waiting_on_others: 1 \(1 overdue, 1 reaching nobody\)/);
+  assert.match(out, /\[NO RECIPIENT\] VH4CH5 .*group design/);
+  assert.match(out, /setup_warning: you are the only member/);
+  const json = JSON.parse(execFileSync('node', [CLI, 'digest', '--dir', dir, '--me', MIKUL, '--json'], { encoding: 'utf8' }));
+  assert.equal(json.members, 1);
+});
+
+test('prepare-ask: ops match db_write (path, inline data) and a group nobody else is in is refused', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'team-inbox-ops-'));
+  const members = join(dir, 'members.jsonl');
+  writeFileSync(members, `${LIVE_MEMBERS}\n`);
+  writeFileSync(join(dir, 'draft.json'), JSON.stringify(draft({ to: [], group: 'design' })));
+  const refused = spawnSync('node', [CLI, 'prepare-ask', '--draft', join(dir, 'draft.json'), '--me', MIKUL, '--out', join(dir, 'o1'), '--members', members], { encoding: 'utf8' });
+  assert.equal(refused.status, 1);
+  assert.match(refused.stderr, /Nobody else is in the "design" group/);
+  writeFileSync(members, `${LIVE_MEMBERS}\n${LIVE_MEMBERS.replaceAll('u_mikul0000000000000000a', PRIYA).replace('"frontend"', '"design"')}\n`);
+  const res = JSON.parse(execFileSync('node', [CLI, 'prepare-ask', '--draft', join(dir, 'draft.json'), '--me', MIKUL, '--out', join(dir, 'o2'), '--members', members], { encoding: 'utf8' }));
+  assert.equal(res.groupMembers, 1);
+  for (const op of res.ops) {
+    assert.ok(['set', 'merge', 'update', 'delete'].includes(op.op));
+    assert.equal(op.path.split('/').length % 2, 0, `${op.path} is a document path (even segments)`);
+    assert.equal(typeof op.data, 'object');
+    assert.ok(!('file_path' in op) && !('collection' in op));
+  }
+  assert.equal(res.ops[0].path, `asks/${res.code}`);
+  assert.equal(res.writes[0].collection, 'asks', 'the older ArtifactData shape is still printed');
+});
+
+test('prepare-reply pins the update with --version; without it the output says so', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'team-inbox-pin-'));
+  const { ask } = buildAsk(draft(), MIKUL, NOW, 'K3F9X2');
+  writeFileSync(join(dir, 'ask.json'), JSON.stringify(ask));
+  writeFileSync(join(dir, 'reply.json'), JSON.stringify({ body: 'Keep 2 CTAs on mobile.' }));
+  const pinned = JSON.parse(execFileSync('node', [CLI, 'prepare-reply', '--ask', join(dir, 'ask.json'), '--draft', join(dir, 'reply.json'), '--me', PRIYA, '--out', join(dir, 'a'), '--version', '4'], { encoding: 'utf8' }));
+  const upd = pinned.ops.find((o) => o.op === 'update');
+  assert.equal(upd.ifVersion, 4);
+  assert.equal(upd.path, 'asks/K3F9X2');
+  assert.ok(!pinned.note);
+  const loose = JSON.parse(execFileSync('node', [CLI, 'prepare-reply', '--ask', join(dir, 'ask.json'), '--draft', join(dir, 'reply.json'), '--me', PRIYA, '--out', join(dir, 'b')], { encoding: 'utf8' }));
+  assert.match(loose.note, /--version/);
+});
+
+test('scan: newer key shapes, env lines and branch or file names are caught; personal data is a warning', () => {
+  for (const s of ['sk_live_' + 'a'.repeat(24), 'Authorization: Bearer ' + 'abcDEF123456'.repeat(3), 'STRIPE_SECRET_KEY=whsec_abc123def', 'glpat-' + 'x'.repeat(20)]) assert.ok(scanText(s).length, s);
+  assert.throws(() => buildAsk(draft({ context: { repo: 'acme', branch: 'fix/' + 'sk_live_' + 'b'.repeat(24), files: [] } }), MIKUL, NOW), /secret/);
+  const { warnings } = buildAsk(draft({ body: 'Mail jane.doe@client.example or call +44 20 7946 0958.' }), MIKUL, NOW);
+  assert.deepEqual(warnings.map((w) => w.label).sort(), ['email address', 'phone number']);
+  assert.equal(scanPersonal('order 4111 1111 1111 1111').length, 1, 'a valid card number is flagged');
+  assert.equal(scanPersonal('build 1234 5678 9012 3456').filter((w) => w.label === 'card number').length, 0, 'a number failing Luhn is not');
+});
+
+test('the repo is stored by name only, never the local folder path', () => {
+  const { ask } = buildAsk(draft({ context: { repo: '/Users/jane/clients/acme/acme-storefront', branch: 'main', files: [] } }), MIKUL, NOW);
+  assert.equal(ask.context.repo, 'acme-storefront');
+});
+
+test('notify-text points at the ask with a link and never includes the body', () => {
+  const { ask } = buildAsk(draft({ body: 'Client budget is 40k, confidential.' }), MIKUL, NOW, 'K3F9X2');
+  const t = notifyText(ask, { inbox: 'https://claude.ai/artifact/abc', from: 'Mikul' });
+  assert.match(t, /Mikul is blocked and needs you/);
+  assert.match(t, /https:\/\/claude\.ai\/artifact\/abc#ask-K3F9X2/);
+  assert.doesNotMatch(t, /40k/);
+  assert.doesNotMatch(t, /—/, 'no em dash');
 });
